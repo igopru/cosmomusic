@@ -1,0 +1,230 @@
+/* === Цветовые переменные для тем === */
+:root {
+  --bg-color: #1a1a1a;
+  --card-bg: #2c2c2c;
+  --text-color: #e0e0e0;
+  --accent-color: #4CAF50;
+  --input-bg: #333;
+  --input-border: #444;
+  --btn-bg: #4CAF50;
+  --btn-hover: #45a049;
+}
+
+/* Светлая тема */
+.light-theme {
+  --bg-color: #f5f5f5;
+  --card-bg: #ffffff;
+  --text-color: #222222;
+  --accent-color: #007bff;
+  --input-bg: #f0f0f0;
+  --input-border: #ccc;
+  --btn-bg: #007bff;
+  --btn-hover: #0056b3;
+}
+
+/* === Базовые стили === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  padding-bottom: 80px; /* Место для плеера */
+}
+
+h1, h2, h3 {
+  color: var(--text-color);
+}
+
+a {
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+/* === Header === */
+.header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: var(--card-bg);
+  border-bottom: 1px solid #333;
+  z-index: 100;
+}
+
+.header h1 {
+  margin: 0 auto;
+  font-size: 1.5rem;
+  text-align: center;
+  flex-grow: 1;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  position: absolute;
+  right: 20px;
+  top: 10px;
+}
+
+.action-btn,
+.action-btn.settings-icon,
+.action-btn.exit-icon {
+  font-size: 1.2rem;
+  color: var(--text-color);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 8px 12px;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn:hover,
+.action-btn:focus {
+  background-color: rgba(255, 255, 255, 0.1);
+  outline: none;
+  transform: scale(1.1);
+}
+
+.icon-link {
+  font-size: 1.2rem;
+  color: var(--text-color);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: background-color 0.3s ease;
+}
+
+.icon-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* === Controls (кнопки управления) === */
+.controls {
+  max-width: 800px;
+  margin: 20px auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.controls select,
+.controls button {
+  padding: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 5px;
+  color: var(--text-color);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.controls button {
+  background-color: var(--btn-bg);
+  color: white;
+  border: none;
+  transition: background 0.3s ease;
+}
+
+.controls button:hover {
+  background-color: var(--btn-hover);
+}
+
+/* === Список треков === */
+#playlist-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 10px;
+}
+
+.genre {
+  margin-bottom: 30px;
+}
+
+.genre h2 {
+  color: var(--accent-color);
+  border-bottom: 2px solid var(--input-border);
+  padding-bottom: 5px;
+  margin-bottom: 10px;
+}
+
+.track-item {
+  padding: 10px;
+  background: var(--card-bg);
+  margin: 5px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.track-item:hover {
+  background: #444;
+}
+
+.track-item.active {
+  background: var(--btn-bg);
+  color: white;
+  font-weight: bold;
+}
+
+/* === Плеер === */
+#player-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--card-bg);
+  padding: 10px;
+  box-shadow: 0 -1px 10px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  border-top: 1px solid var(--input-border);
+}
+
+#audioPlayer {
+  width: 100%;
+}
+
+/* === Загрузка === */
+.loader {
+  text-align: center;
+  padding: 20px;
+  color: var(--accent-color);
+  font-style: italic;
+}
+
+/* === Адаптивность === */
+@media (max-width: 600px) {
+  .header h1 {
+    font-size: 1.2rem;
+  }
+
+  .header-actions {
+    right: 10px;
+    top: 8px;
+  }
+
+  .action-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 1.1rem;
+  }
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Админ - CosmoMusic</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="dark-theme">
+  <div class="header">
+    <div class="header-left">
+      <a href="/music.html" class="icon-btn" title="Назад">←</a>
+    </div>
+    <h1>Админ</h1>
+    <div class="header-right">
+      <button id="themeToggleBtn" class="icon-btn" title="Сменить тему">☀️</button>
+    </div>
+  </div>
+
+  <div class="admin-content">
+    <section class="admin-section">
+      <h2>Загрузить трек</h2>
+      <form id="uploadForm" class="admin-form">
+        <select id="uploadCategory" required>
+          <option value="">Выберите категорию...</option>
+        </select>
+        <input type="file" id="fileInput" accept=".mp3,.ogg,.wav,.flac" required>
+        <button type="submit" class="ctrl-btn primary">Загрузить</button>
+      </form>
+      <p id="uploadStatus" class="status-msg"></p>
+    </section>
+
+    <section class="admin-section">
+      <h2>Создать категорию</h2>
+      <form id="createCategoryForm" class="admin-form">
+        <input type="text" id="newCategoryName" placeholder="Название категории" required>
+        <button type="submit" class="ctrl-btn primary">Создать</button>
+      </form>
+      <p id="createStatus" class="status-msg"></p>
+    </section>
+
+    <section class="admin-section">
+      <h2>Управление треками</h2>
+      <div id="adminTrackList"></div>
+      <p id="deleteStatus" class="status-msg"></p>
+    </section>
+
+    <section class="admin-section">
+      <h2>Управление пользователями</h2>
+      <form id="createUserForm" class="admin-form">
+        <input type="text" id="newUsername" placeholder="Логин / email" required>
+        <input type="password" id="newUserPassword" placeholder="Пароль (мин. 6 символов)" required>
+        <label class="checkbox-label">
+          <input type="checkbox" id="newUserAdmin"> Администратор
+        </label>
+        <button type="submit" class="ctrl-btn primary">Создать пользователя</button>
+      </form>
+      <div id="userList"></div>
+      <p id="userStatus" class="status-msg"></p>
+    </section>
+  </div>
+
+  <div class="loader" id="loading">Загрузка...</div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

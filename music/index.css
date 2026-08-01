@@ -1,0 +1,160 @@
+/* === Цветовые переменные для тем === */
+:root {
+  --bg-color: #1a1a1a;
+  --card-bg: #2c2c2c;
+  --text-color: #e0e0e0;
+  --accent-color: #4CAF50;
+  --input-bg: #333;
+  --input-border: #444;
+  --btn-bg: #4CAF50;
+  --btn-hover: #45a049;
+}
+
+/* Светлая тема */
+.light-theme {
+  --bg-color: #f5f5f5;
+  --card-bg: #ffffff;
+  --text-color: #222222;
+  --accent-color: #007bff;
+  --input-bg: #f0f0f0;
+  --input-border: #ccc;
+  --btn-bg: #007bff;
+  --btn-hover: #0056b3;
+}
+
+
+/* === Общие стили === */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* === Кнопка переключения темы === */
+.theme-toggle-container {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+}
+
+.action-btn {
+  font-size: 1.2rem;
+  color: var(--text-color);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 8px 12px;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-btn:hover,
+.action-btn:focus {
+  background-color: rgba(255, 255, 250, 0.1);
+}
+
+/* === Форма входа === */
+.auth-container {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  padding: 30px;
+  z-index: 1;
+}
+
+.auth-form h2 {
+  text-align: center;
+  margin-bottom: 24px;
+  color: var(--text-color);
+}
+
+.auth-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border: 1px solid var(--input-border);
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  border-radius: 6px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.auth-form input:focus {
+  outline: none;
+  border-color: var(--btn-bg);
+}
+
+.auth-form button {
+  width: 100%;
+  padding: 12px;
+  background-color: var(--btn-bg);
+  color: white;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.auth-form button:hover {
+  background-color: var(--btn-hover);
+}
+
+.signup-link {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-color);
+}
+
+.signup-link a {
+  color: var(--btn-bg);
+  text-decoration: none;
+}
+
+.signup-link a:hover {
+  text-decoration: underline;
+}
+
+/* Адаптация под маленькие экраны */
+@media (max-width: 600px) {
+  .auth-container {
+    padding: 20px;
+  }
+
+  .auth-form h2 {
+    font-size: 24px;
+  }
+
+  .auth-form input,
+  .auth-form button {
+    font-size: 15px;
+  }
+}

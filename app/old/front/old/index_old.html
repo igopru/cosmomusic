@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музыкальный сервер</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            padding: 0;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        #player-container {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #2c2c2c;
+            padding: 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+        audio {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            display: block;
+        }
+        #playlist-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-bottom: 100px; /* Место для фиксированного плеера */
+        }
+        .genre {
+            margin: 20px 0;
+        }
+        .genre h2 {
+            color: #BB86FC;
+            border-bottom: 2px solid #333;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .track-item {
+            padding: 12px;
+            margin: 5px 0;
+            background: #333;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .track-item:hover {
+            background: #444;
+            transform: translateX(10px);
+        }
+        .track-item.playing {
+            background: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        .loader {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5em;
+            color: #4CAF50;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Музыкальная библиотека</h1>
+    
+    <div id="playlist-container"></div>
+    
+    <div id="player-container">
+        <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <div class="loader" id="loading">Загрузка...</div>
+
+    <script>
+        let currentTrack = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Разблокировка аудио для мобильных
+            const unlockAudio = async () => {
+                const audio = new Audio();
+                try {
+                    await audio.play();
+                    audio.pause();
+                } catch {}
+            };
+            unlockAudio();
+
+            // Загрузка треков
+            fetch('/api/tracks?t=' + Date.now()) // Добавлен кэш-бастер
+                .then(response => {
+                    if (!response.ok) throw new Error('Ошибка сети');
+                    return response.json();
+                })
+                .then(library => {
+                    const container = document.getElementById('playlist-container');
+                    container.innerHTML = '';
+                    
+                    // Сначала отображаем "Без жанра"
+                    if (library['Без жанра']) {
+                        container.appendChild(createGenreSection('Без жанра', library['Без жанра']));
+                        delete library['Без жанра'];
+                    }
+
+                    // Затем остальные жанры
+                    Object.keys(library).sort().forEach(genre => {
+                        container.appendChild(createGenreSection(genre, library[genre]));
+                    });
+                    
+                    document.getElementById('loading').classList.add('hidden');
+                })
+                .catch(error => {
+                    console.error('Ошибка:', error);
+                    document.getElementById('loading').innerHTML = 'Ошибка загрузки';
+                });
+        });
+
+        function createGenreSection(genreName, tracks) {
+            const genreDiv = document.createElement('div');
+            genreDiv.className = 'genre';
+            
+            const header = document.createElement('h2');
+            header.textContent = genreName;
+            genreDiv.appendChild(header);
+            
+            tracks.forEach(track => {
+                const trackDiv = document.createElement('div');
+                trackDiv.className = 'track-item';
+                trackDiv.textContent = track.filename;
+                
+                trackDiv.addEventListener('click', () => playTrack(track.path));
+                genreDiv.appendChild(trackDiv);
+            });
+            
+            return genreDiv;
+        }
+
+        function playTrack(trackPath) {
+            const audio = document.getElementById('audioPlayer');
+            
+            // Сброс предыдущего трека
+            if (currentTrack) {
+                currentTrack.classList.remove('playing');
+            }
+            currentTrack = event.target;
+            currentTrack.classList.add('playing');
+
+            // Начало воспроизведения
+            audio.src = `/music/${encodeURIComponent(trackPath)}`;
+            audio.play()
+                .then(() => {
+                    document.addEventListener('visibilitychange', handleVisibilityChange);
+                })
+                .catch(error => {
+                    console.error('Ошибка воспроизведения:', error);
+                    currentTrack.classList.remove('playing');
+                    currentTrack = null;
+                });
+        }
+
+        function handleVisibilityChange() {
+            const audio = document.getElementById('audioPlayer');
+            if (document.hidden && !audio.paused) {
+                audio.play().catch(() => {});
+            }
+        }
+
+        // Событие окончания трека
+        document.getElementById('audioPlayer').addEventListener('ended', () => {
+            if (currentTrack) {
+                currentTrack.classList.remove('playing');
+                currentTrack = null;
+            }
+        });
+    </script>
+</body>
+</html>

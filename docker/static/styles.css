@@ -1,0 +1,218 @@
+:root {
+  --bg-color: #0d0d0d;
+  --card-bg: #1a1a1a;
+  --text-color: #e0e0e0;
+  --text-secondary: #999;
+  --accent-color: #00e676;
+  --accent-hover: #00c853;
+  --input-bg: #222;
+  --input-border: #333;
+  --btn-bg: #00e676;
+  --btn-hover: #00c853;
+  --active-color: #00e676;
+  --player-bg: #111;
+  --shadow: rgba(0,0,0,0.5);
+}
+.light-theme {
+  --bg-color: #e8e8e8;
+  --card-bg: #ffffff;
+  --text-color: #1a1a1a;
+  --text-secondary: #666;
+  --accent-color: #2979ff;
+  --accent-hover: #2962ff;
+  --input-bg: #f0f0f0;
+  --input-border: #ccc;
+  --btn-bg: #2979ff;
+  --btn-hover: #2962ff;
+  --active-color: #2979ff;
+  --player-bg: #f5f5f5;
+  --shadow: rgba(0,0,0,0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  padding-bottom: 90px;
+  transition: background-color 0.3s, color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: var(--card-bg);
+  border-bottom: 1px solid var(--input-border);
+  z-index: 100;
+}
+.header h1 {
+  font-size: 1.1rem;
+  color: var(--accent-color);
+  letter-spacing: 1px;
+}
+.header-left, .header-right {
+  display: flex;
+  gap: 4px;
+}
+.icon-btn {
+  font-size: 1.3rem;
+  color: var(--text-color);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn:active {
+  background-color: rgba(255,255,255,0.1);
+  transform: scale(0.9);
+}
+
+.cover-art {
+  width: 100%;
+  max-width: 400px;
+  margin: 12px auto;
+  padding: 0 12px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cover-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  background-color: var(--card-bg);
+  box-shadow: 0 4px 20px var(--shadow);
+}
+
+.now-playing {
+  text-align: center;
+  padding: 4px 12px 12px;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.controls {
+  max-width: 600px;
+  margin: 0 auto 8px;
+  padding: 0 12px;
+}
+.controls select {
+  width: 100%;
+  padding: 14px 12px;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  color: var(--text-color);
+  font-size: 16px;
+  cursor: pointer;
+  margin-bottom: 8px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.control-row {
+  display: flex;
+  gap: 8px;
+}
+.ctrl-btn {
+  flex: 1;
+  padding: 14px 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  color: var(--text-color);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ctrl-btn:active {
+  transform: scale(0.97);
+}
+.ctrl-btn.primary {
+  background-color: var(--btn-bg);
+  color: #000;
+  font-weight: 600;
+  border: none;
+}
+.ctrl-btn.primary:hover {
+  background-color: var(--btn-hover);
+}
+
+#playlist-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+.genre {
+  margin-bottom: 20px;
+}
+.genre h2 {
+  font-size: 1rem;
+  color: var(--accent-color);
+  padding: 8px 0 4px;
+  border-bottom: 1px solid var(--input-border);
+  margin-bottom: 6px;
+}
+.track-item {
+  padding: 14px 12px;
+  background: var(--card-bg);
+  margin: 4px 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 15px;
+  -webkit-tap-highlight-color: transparent;
+}
+.track-item:active {
+  transform: scale(0.98);
+}
+.track-item.active {
+  background: var(--accent-color);
+  color: #000;
+  font-weight: 600;
+}
+
+#player-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--player-bg);
+  padding: 8px 12px 12px;
+  box-shadow: 0 -2px 12px var(--shadow);
+  z-index: 1000;
+  border-top: 1px solid var(--input-border);
+}
+#audioPlayer {
+  width: 100%;
+  height: 44px;
+}
+
+.loader {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 600px) {
+  .header h1 { font-size: 1.3rem; }
+  .cover-art { max-width: 500px; }
+}

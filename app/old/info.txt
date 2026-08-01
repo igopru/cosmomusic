@@ -1,0 +1,10 @@
+Служба
+sudo systemctl start music-api
+sudo systemctl stop music-api
+sudo systemctl restart music-api
+sudo systemctl status music-api
+
+Смотреть все сообщения
+sudo journalctl -u music-api.service -f
+
+

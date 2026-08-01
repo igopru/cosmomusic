@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музыкальный плеер</title>
+    <style>
+        /* Общие стили */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        /* Меню выбора жанра */
+        #genreMenu {
+            position: fixed;
+            top: 0;
+            left: -200px; /* Скрыто за пределами экрана */
+            width: 200px;
+            height: 100%;
+            background: #00008b;
+            border-top-right-radius: 20px;
+            border-bottom-right-radius: 20px;
+            transition: left 0.3s ease;
+            z-index: 1000;
+            padding: 20px 10px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
+        }
+
+        #genreMenu.open {
+            left: 0; /* Показываем меню */
+        }
+
+        /* Кнопки жанров */
+        #genreMenu button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            background: #4CAF50;
+            border: none;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 20px; /* Овальные кнопки */
+            font-size: 16px;
+        }
+
+        #genreMenu button:hover {
+            background: #45a049;
+        }
+
+        /* Полоса для открытия меню */
+        #menuHandle {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 100%;
+            background: #00008b;
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* Основной контент */
+        #content {
+            padding: 20px;
+            margin-left: 20px; /* Отступ для полосы меню */
+        }
+
+        /* Список треков */
+        #trackList {
+            list-style: none;
+            padding: 0;
+        }
+
+        #trackList li {
+            padding: 10px;
+            background: #2c2c2c;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #trackList li:hover {
+            background: #444;
+        }
+
+        /* Плеер */
+        #player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #333;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #player button {
+            background: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px; /* Отступы для кнопок */
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 0 10px; /* Отступы от края */
+        }
+
+        #player button:hover {
+            background: #45a049;
+        }
+
+        #progressBar {
+            flex-grow: 1;
+            margin: 0 10px;
+            height: 5px;
+            background: #555;
+            cursor: pointer;
+            position: relative;
+        }
+
+        #progress {
+            height: 100%;
+            background: #4CAF50;
+            width: 0;
+        }
+
+        #time {
+            color: white;
+            font-size: 14px;
+            margin: 0 10px; /* Отступы для времени */
+        }
+    </style>
+</head>
+<body>
+    <!-- Меню выбора жанра -->
+    <div id="genreMenu">
+        <button onclick="filterTracks('all')">Все треки</button>
+        <!-- Жанры будут добавлены через JavaScript -->
+    </div>
+
+    <!-- Полоса для открытия меню -->
+    <div id="menuHandle" onclick="toggleMenu()"></div>
+
+    <!-- Основной контент -->
+    <div id="content">
+        <!-- Список треков -->
+        <ul id="trackList">
+            <!-- Треки будут добавлены через JavaScript -->
+        </ul>
+    </div>
+
+    <!-- Плеер -->
+    <div id="player">
+        <button onclick="togglePlay()" id="playButton">▶️</button>
+        <div id="progressBar" onclick="seek(event)">
+            <div id="progress"></div>
+        </div>
+        <span id="time">0:00 / 0:00</span>
+        <button onclick="nextTrack()">⏭️</button>
+    </div>
+
+    <script>
+        // Данные
+        let genres = []; // Жанры (папки)
+        let tracks = []; // Треки
+
+        // Плеер
+        const audio = new Audio();
+        let currentTrackIndex = 0;
+
+        // Открытие/закрытие меню
+        function toggleMenu() {
+            const genreMenu = document.getElementById('genreMenu');
+            genreMenu.classList.toggle('open');
+        }
+
+        // Закрытие меню при клике вне его
+        document.addEventListener('click', (event) => {
+            const genreMenu = document.getElementById('genreMenu');
+            const menuHandle = document.getElementById('menuHandle');
+            if (!genreMenu.contains(event.target) && !menuHandle.contains(event.target)) {
+                genreMenu.classList.remove('open');
+            }
+        });
+
+        // Загрузка жанров и треков
+        async function loadLibrary() {
+            try {
+                const response = await fetch('/api/tracks');
+                const data = await response.json();
+                genres = Object.keys(data); // Получаем жанры (папки)
+                tracks = Object.values(data).flat(); // Получаем все треки
+
+                // Добавляем жанры в меню
+                const genreMenu = document.getElementById('genreMenu');
+                genres.forEach(genre => {
+                    const button = document.createElement('button');
+                    button.textContent = genre;
+                    button.onclick = () => {
+                        filterTracks(genre);
+                        toggleMenu(); // Закрываем меню после выбора
+                    };
+                    genreMenu.appendChild(button);
+                });
+
+                // Отображаем все треки по умолчанию
+                filterTracks('all');
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+            }
+        }
+
+        // Фильтрация треков
+        function filterTracks(genre) {
+            const trackList = document.getElementById('trackList');
+            trackList.innerHTML = tracks
+                .filter(track => genre === 'all' || track.genre === genre)
+                .map(track => `<li onclick="playTrack('${track.path}')">${track.filename}</li>`)
+                .join('');
+        }
+
+        // Воспроизведение трека
+        function playTrack(path) {
+            audio.src = `/music/${path}`;
+            audio.play();
+            document.getElementById('playButton').textContent = '⏸️';
+        }
+
+        // Управление плеером
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play();
+                document.getElementById('playButton').textContent = '⏸️';
+            } else {
+                audio.pause();
+                document.getElementById('playButton').textContent = '▶️';
+            }
+        }
+
+        // Обновление прогресс-бара
+        audio.addEventListener('timeupdate', () => {
+            const progress = (audio.currentTime / audio.duration) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+            document.getElementById('time').textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
+        });
+
+        // Перемотка
+        function seek(event) {
+            const progressBar = document.getElementById('progressBar');
+            const seekTime = (event.offsetX / progressBar.offsetWidth) * audio.duration;
+            audio.currentTime = seekTime;
+        }
+
+        // Форматирование времени
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Воспроизведение следующего трека
+        function nextTrack() {
+            currentTrackIndex = (currentTrackIndex + 1) % tracks.length;
+            playTrack(tracks[currentTrackIndex].path);
+        }
+
+        // Инициализация
+        loadLibrary();
+    </script>
+</body>
+</html>

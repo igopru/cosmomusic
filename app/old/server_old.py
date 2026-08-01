@@ -1,0 +1,73 @@
+import os
+from flask import Flask, jsonify, send_from_directory, abort
+from werkzeug.middleware.proxy_fix import ProxyFix
+
+app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+# Конфигурация
+MUSIC_ROOT = "/music"  # Путь к корневой папке с музыкой
+ALLOWED_EXTENSIONS = {'mp3', 'ogg', 'wav', 'flac'}
+
+def scan_music_library():
+    genres = {}
+    for root, dirs, files in os.walk(MUSIC_ROOT):
+        # Определяем жанр
+        if root == MUSIC_ROOT:
+            genre = "Без жанра"  # Специальный раздел для корня
+        else:
+            genre = os.path.relpath(root, MUSIC_ROOT).split(os.sep)[0]
+        
+        # Создаем жанр, если не существует
+        if genre not in genres:
+            genres[genre] = []
+        
+        # Собираем треки
+        for filename in files:
+            ext = filename.split('.')[-1].lower()
+            if ext in ALLOWED_EXTENSIONS:
+                track_path = os.path.relpath(
+                    os.path.join(root, filename),
+                    MUSIC_ROOT
+                )
+                genres[genre].append({
+                    'filename': filename,
+                    'path': track_path
+                })
+    
+    # Удаляем пустые жанры
+    genres = {k: v for k, v in genres.items() if v}
+    
+    return genres
+
+@app.route('/api/tracks')
+def list_tracks():
+    """Возвращает структуру жанров и треков"""
+    library = scan_music_library()
+    return jsonify(library)
+
+@app.route('/music/<path:file_path>')
+def serve_music(file_path):
+    """Отдает музыкальный файл с проверкой безопасности"""
+    # Защита от выхода за пределы директории
+    abs_path = os.path.abspath(os.path.join(MUSIC_ROOT, file_path))
+    common_path = os.path.commonpath([MUSIC_ROOT, abs_path])
+    
+    if os.path.dirname(common_path) != os.path.dirname(MUSIC_ROOT):
+        abort(403)  # Запрещаем доступ вне MUSIC_ROOT
+    
+    if not os.path.exists(abs_path) or not os.path.isfile(abs_path):
+        abort(404)
+    
+    return send_from_directory(MUSIC_ROOT, file_path)
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify(error="File not found"), 404
+
+@app.errorhandler(403)
+def forbidden(error):
+    return jsonify(error="Access denied"), 403
+
+if __name__ == '__main__':
+    app.run(host='127.0.0.1', port=5000, debug=False)

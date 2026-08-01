@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Войти</title>
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <div class="theme-toggle-container">
+    <button id="themeToggle">Светлая тема</button>
+  </div>
+
+  <div class="auth-container">
+    <form class="auth-form" id="loginForm">
+      <h2>Войти</h2>
+      
+      <label for="email">Email или логин</label>
+      <input type="text" id="email" name="email" placeholder="Введите email" required />
+
+      <label for="password">Пароль</label>
+      <input type="password" id="password" name="password" placeholder="Введите пароль" required />
+
+      <button type="submit">Войти</button>
+
+      <p class="signup-link">Нет аккаунта? <a href="/register.html">Зарегистрируйтесь</a></p>
+    </form>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>

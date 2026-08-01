@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CosmoMusic</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgo=">
+</head>
+<body class="dark-theme">
+  <div class="header">
+    <div class="header-left">
+      <button id="menuBtn" class="icon-btn" title="Меню">☰</button>
+    </div>
+    <h1>CosmoMusic</h1>
+    <div class="header-right">
+      <button id="themeToggleBtn" class="icon-btn" title="Сменить тему">☀️</button>
+      <a id="adminLink" href="/admin.html" class="icon-btn" title="Админ" style="display:none">⚙️</a>
+      <a href="/" class="icon-btn" title="Выйти">⏻</a>
+    </div>
+  </div>
+
+  <div id="coverArt" class="cover-art">
+    <img id="coverImage" src="" alt="Обложка">
+  </div>
+
+  <div class="now-playing" id="nowPlaying">
+    <span id="trackName">Выберите трек</span>
+  </div>
+
+  <div class="controls">
+    <select id="categorySelect"></select>
+    <div class="control-row">
+      <button onclick="playCategory()" class="ctrl-btn primary">▶ Слушать</button>
+      <button onclick="toggleShuffle()" class="ctrl-btn" id="shuffleBtn">🔀</button>
+      <button onclick="sortTracks()" class="ctrl-btn">🔢</button>
+    </div>
+  </div>
+
+  <div id="playlist-container"></div>
+
+  <div id="player-container">
+    <audio id="audioPlayer" controls preload="metadata"></audio>
+  </div>
+
+  <div class="loader" id="loading">Загрузка...</div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+Служба
+sudo systemctl start music-api
+sudo systemctl stop music-api
+sudo systemctl restart music-api
+sudo systemctl status music-api
+
+Смотреть все сообщения
+sudo journalctl -u music-api.service -f
+
+Смотреть все сообщения за последние 2 минуты
+journalctl -u music-api.service --since "2 minute ago"
+
+Проверить конфигурацию nginx и перезапустить сервер nginx
+sudo nginx -t && sudo systemctl reload nginx
+
+Править конфигурацию nginx
+mcedit /etc/nginx/sites-enabled/00-default-ssl.conf
+

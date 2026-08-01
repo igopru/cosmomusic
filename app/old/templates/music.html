@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музыкальный сервер</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+</head>
+<body>
+    <h1>Музыкальная библиотека</h1>
+
+    <div class="controls">
+        <select id="categorySelect"></select>
+        <button onclick="playCategory()">Слушать категорию</button>
+        <button onclick="toggleShuffle()">Перемешать</button>
+        <button onclick="sortTracks()">По номеру</button>
+    </div>
+    <div id="playlist-container"></div>
+    <div id="player-container">
+        <audio id="audioPlayer" controls style="width: 100%"></audio>
+    </div>
+    <div class="loader" id="loading">Загрузка...</div>
+    <script src="script.js"></script>
+</body>
+</html>

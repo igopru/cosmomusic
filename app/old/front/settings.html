@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Настройки</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" type="image/png" href="/static/favicon.png" />
+</head>
+<body class="dark-theme"> <!-- Тема по умолчанию -->
+
+  <div class="header">
+    <h1>Настройки</h1>
+    <div class="header-actions">
+      <button id="themeToggleBtn" class="action-btn" title="Сменить тему">☀️</button>
+      <a href="/logout" class="action-btn exit-icon" title="Выйти">🚪</a>
+    </div>
+  </div>
+
+  <div class="auth-container">
+    <div class="auth-form">
+      <h2>Настройки пользователя</h2>
+
+      <label for="themeSelect">Выберите тему:</label>
+      <select id="themeSelect">
+        <option value="dark">Тёмная</option>
+        <option value="light">Светлая</option>
+      </select>
+
+      <br><br>
+
+      <button id="changePasswordBtn">Сменить пароль</button>
+      <br><br>
+      <button id="revokeSessionsBtn">Отозвать все устройства</button>
+
+      <br><br>
+      <a href="/music.html">← Назад</a>
+    </div>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>

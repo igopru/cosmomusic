@@ -1,0 +1,124 @@
+:root {
+  --bg-color: #0d0d0d;
+  --card-bg: #1a1a1a;
+  --text-color: #e0e0e0;
+  --accent-color: #00e676;
+  --input-bg: #222;
+  --input-border: #333;
+  --btn-bg: #00e676;
+  --btn-hover: #00c853;
+  --error-color: #ff5252;
+}
+.light-theme {
+  --bg-color: #f0f0f0;
+  --card-bg: #ffffff;
+  --text-color: #1a1a1a;
+  --accent-color: #2979ff;
+  --input-bg: #f5f5f5;
+  --input-border: #ccc;
+  --btn-bg: #2979ff;
+  --btn-hover: #2962ff;
+  --error-color: #d50000;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  transition: background-color 0.3s, color 0.3s;
+}
+.theme-toggle-container {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  z-index: 10;
+}
+.action-btn {
+  font-size: 1.3rem;
+  color: var(--text-color);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.action-btn:hover, .action-btn:focus {
+  background-color: rgba(255,255,255,0.1);
+  outline: none;
+}
+.auth-container {
+  width: 100%;
+  max-width: 420px;
+}
+.auth-form {
+  background-color: var(--card-bg);
+  border-radius: 16px;
+  padding: 32px 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.auth-form h2 {
+  text-align: center;
+  margin-bottom: 24px;
+  font-size: 1.5rem;
+  color: var(--accent-color);
+  letter-spacing: 1px;
+}
+.auth-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: var(--text-color);
+  opacity: 0.8;
+}
+.auth-form input {
+  width: 100%;
+  padding: 14px 12px;
+  margin-bottom: 20px;
+  border: 1px solid var(--input-border);
+  background-color: var(--input-bg);
+  color: var(--text-color);
+  border-radius: 10px;
+  font-size: 16px;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.auth-form input:focus {
+  outline: none;
+  border-color: var(--btn-bg);
+}
+.auth-form button {
+  width: 100%;
+  padding: 14px;
+  background-color: var(--btn-bg);
+  color: #000;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.auth-form button:hover {
+  background-color: var(--btn-hover);
+}
+.auth-form button:active {
+  transform: scale(0.98);
+}
+.error-message {
+  text-align: center;
+  margin-top: 12px;
+  color: var(--error-color);
+  font-size: 0.9rem;
+}

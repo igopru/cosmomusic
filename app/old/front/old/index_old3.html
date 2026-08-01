@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музыкальный сервер</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        .controls select, .controls button {
+            padding: 10px;
+            margin-right: 10px;
+            background: #333;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+        #playlist-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .genre {
+            margin-bottom: 20px;
+        }
+        .genre h2 {
+            color: #4CAF50;
+            border-bottom: 2px solid #333;
+            padding-bottom: 5px;
+        }
+        .track-item {
+            padding: 8px;
+            background: #2c2c2c;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .track-item:hover {
+            background: #444;
+        }
+        .loader {
+            text-align: center;
+            padding: 20px;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <h1>Музыкальная библиотека</h1>
+    
+    <div class="controls">
+        <select id="categorySelect"></select>
+        <button onclick="playCategory()">Слушать категорию</button>
+        <button onclick="shuffleTracks()">Перемешать</button>
+        <button onclick="sortTracks()">По номеру</button>
+    </div>
+
+    <div id="playlist-container"></div>
+    
+    <div id="player-container">
+        <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <div class="loader" id="loading">Загрузка...</div>
+
+    <script>
+        let currentTrack = null;
+        let libraryData = {};
+        let shuffled = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/tracks')
+                .then(response => response.json())
+                .then(data => {
+                    libraryData = data;
+                    populateCategories();
+                    renderLibrary(data);
+                    document.getElementById('loading').style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Ошибка:', error);
+                    document.getElementById('loading').innerHTML = 'Ошибка загрузки';
+                });
+        });
+
+        function populateCategories() {
+            const select = document.getElementById('categorySelect');
+            select.innerHTML = '<option value="">Выбрать категорию</option>';
+            
+            Object.keys(libraryData).forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                select.appendChild(option);
+            });
+        }
+
+        function renderLibrary(data) {
+            const container = document.getElementById('playlist-container');
+            container.innerHTML = '';
+
+            Object.entries(data).forEach(([category, tracks]) => {
+                if (!tracks.length) return;
+
+                const genreDiv = document.createElement('div');
+                genreDiv.className = 'genre';
+
+                const header = document.createElement('h2');
+                header.textContent = category;
+                genreDiv.appendChild(header);
+
+                tracks.forEach(track => {
+                    const trackDiv = document.createElement('div');
+                    trackDiv.className = 'track-item';
+                    trackDiv.textContent = track.filename;
+                    trackDiv.onclick = () => playTrack(track.path);
+                    genreDiv.appendChild(trackDiv);
+                });
+
+                container.appendChild(genreDiv);
+            });
+        }
+
+        function playCategory() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category || !libraryData[category]) return;
+
+            const tracks = libraryData[category];
+            if (tracks.length === 0) return;
+
+            // Сброс текущего воспроизведения
+            if (currentTrack) {
+                currentTrack.classList.remove('playing');
+                document.getElementById('audioPlayer').pause();
+            }
+
+            // Запуск первого трека категории
+            const firstTrackPath = tracks[0].path;
+            playTrack(firstTrackPath);
+        }
+
+        function shuffleTracks() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category || !libraryData[category]) return;
+
+            const tracks = [...libraryData[category]];
+            for (let i = tracks.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+            }
+
+            shuffled[category] = tracks;
+            renderLibrary({ ...libraryData, [category]: tracks });
+        }
+
+        function sortTracks() {
+            const category = document.getElementById('categorySelect').value;
+            if (!category || !libraryData[category]) return;
+
+            const tracks = [...libraryData[category]].sort((a, b) => {
+                const numA = extractNumber(a.filename);
+                const numB = extractNumber(b.filename);
+                return numA - numB;
+            });
+
+            renderLibrary({ ...libraryData, [category]: tracks });
+        }
+
+        function extractNumber(filename) {
+            const match = filename.match(/(\d+)/);
+            return match ? parseInt(match[0], 10) : Infinity;
+        }
+
+        function playTrack(trackPath) {
+            const audio = document.getElementById('audioPlayer');
+            
+            if (currentTrack) {
+                currentTrack.classList.remove('playing');
+            }
+
+            currentTrack = event.target;
+            currentTrack.classList.add('playing');
+
+            audio.src = `/music/${encodeURIComponent(trackPath)}`;
+            audio.play()
+                .catch(error => {
+                    console.error('Ошибка воспроизведения:', error);
+                    currentTrack.classList.remove('playing');
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CosmoMusic</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body class="dark-theme">
+  <div class="theme-toggle-container">
+    <button id="themeToggleBtn" class="action-btn" title="Сменить тему">☀️</button>
+  </div>
+  <div class="auth-container">
+    <form class="auth-form" id="loginForm">
+      <h2>CosmoMusic</h2>
+      <label for="email">Email или логин</label>
+      <input type="text" id="email" name="email" placeholder="Введите email" autocomplete="username" required />
+      <label for="password">Пароль</label>
+      <input type="password" id="password" name="password" placeholder="Введите пароль" autocomplete="current-password" required />
+      <button type="submit">Войти</button>
+      <p id="loginError" class="error-message" style="display:none"></p>
+    </form>
+  </div>
+  <script src="index.js"></script>
+</body>
+</html>

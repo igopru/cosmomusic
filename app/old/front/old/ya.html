@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музыкальная библиотека</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        .controls select, .controls button {
+            padding: 10px;
+            margin-right: 10px;
+            background: #333;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+        #playlist-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .genre {
+            margin-bottom: 20px;
+        }
+        .genre h2 {
+            color: #4CAF50;
+            border-bottom: 2px solid #333;
+            padding-bottom: 5px;
+        }
+        .track-item {
+            padding: 8px;
+            background: #2c2c2c;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .track-item:hover {
+            background: #444;
+        }
+        .track-item.active {
+            background: #4CAF50 !important;
+            color: white;
+            font-weight: bold;
+        }
+        .loader {
+            text-align: center;
+            padding: 20px;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <h1>Музыкальная библиотека</h1>
+    
+    <div class="controls">
+        <select id="categorySelect"></select>
+        <button onclick="playCategory()">Слушать категорию</button>
+        <button onclick="toggleShuffle()">Перемешать</button>
+        <button onclick="sortTracks()">По номеру</button>
+    </div>
+
+    <div id="playlist-container"></div>
+    
+    <div id="player-container">
+        <audio id="audioPlayer" controls>
+            Ваш браузер не поддерживает воспроизведение аудио.
+        </audio>
+    </div>
+
+    <div class="loader" id="loading">Загрузка...</div>
+
+    <script>
+        let library = {};
+        let currentQueue = [];
+        let currentTrackIndex = -1;
+        let isShuffled = false;
+        let originalOrder = {};
+
+        const audioPlayer = document.getElementById('audioPlayer');
+        audioPlayer.addEventListener('ended', playNextTrack);
+
+        // Загрузка данных с сервера
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/tracks')
+                .then(response => response.json())
+                .then(data => {
+                    library = data;
+                    originalOrder = structuredClone(data);
+                    populateCategories();
+                    renderLibrary();
+                    document.getElementById('loading').style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки данных:', error);
+                    document.getElementById('loading').textContent = 'Ошибка загрузки данных.';
+                });
+        });
+
+        // Заполнение выпадающего списка категорий
+        function populateCategories() {
+            const select = document.getElementById('categorySelect');
+            select.innerHTML = '<option value="">Выбрать категорию</option>';
+            
+            Object.keys(library).forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                select.appendChild(option);
+            });
+        }
+
+        // Отображение библиотеки
+        function renderLibrary() {
+            const container = document.getElementById('playlist-container');
+            container.innerHTML = '';
+
+            Object.entries(library).forEach(([category, tracks]) => {
+                const genreDiv = document.createElement('div');
+                genreDiv.className = 'genre';
+
+                const header = document.createElement('h2');
+                header.textContent = category;
+                genreDiv.appendChild(header);
+
+                tracks.forEach((track, index) => {
+                    const trackDiv = document.createElement('div');
+                    trackDiv.className = 'track-item';
+                    trackDiv.textContent = track.filename;
+                    trackDiv.dataset.path = track.path;
+                    trackDiv.onclick = () => playTrack(category, index);
+                    genreDiv.appendChild(trackDiv);
+                });
+
+                container.appendChild(genreDiv);
+            });
+        }
+
+        // Воспроизведение трека
+        function playTrack(category, index) {
+            currentQueue = [...library[category]];
+            currentTrackIndex = index;
+            playCurrentTrack();
+        }
+
+        // Воспроизведение текущего трека
+        function playCurrentTrack() {
+            if (currentTrackIndex < 0 || currentTrackIndex >= currentQueue.length) return;
+
+            const track = currentQueue[currentTrackIndex];
+            const activeTrack = document.querySelector(`.track-item[data-path="${track.path}"]`);
+            
+            // Обновляем интерфейс
+            document.querySelectorAll('.track-item').forEach(item => item.classList.remove('active'));
+            if (activeTrack) {
+                activeTrack.classList.add('active');
+                activeTrack.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            // Проверка поддержки формата
+            const ext = track.path.split('.').pop().toLowerCase();
+            const mimeTypes = {
+                'mp3': 'audio/mpeg',
+                'ogg': 'audio/ogg',
+                'wav': 'audio/wav',
+                'flac': 'audio/flac',
+            };
+            const mimetype = mimeTypes[ext] || 'application/octet-stream';
+
+            if (audioPlayer.canPlayType(mimetype)) {
+                audioPlayer.src = `/music/${encodeURIComponent(track.path)}`;
+                audioPlayer.play()
+                    .catch(error => console.error('Ошибка воспроизведения:', error));
+            } else {
+                console.error('Формат не поддерживается:', ext);
+            }
+        }
+
+        // Воспроизведение следующего трека
+        function playNextTrack() {
+            if (currentTrackIndex === -1) return;
+            
+            currentTrackIndex++;
+            if (currentTrackIndex >= currentQueue.length) {
+                currentTrackIndex = 0;
+            }
+
+            playCurrentTrack();
+        }
+    </script>
+</body>
+</html>

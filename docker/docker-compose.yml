@@ -1,0 +1,24 @@
+services:
+  music:
+    build:
+      context: .
+      network: host
+    container_name: cosmomusic
+    restart: unless-stopped
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PORT:-5000}:${PORT:-5000}"
+    environment:
+      - PORT=${PORT:-5000}
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - TOKEN_SECRET=${TOKEN_SECRET:-change-me-token-secret}
+      - MUSIC_ROOT=/music
+      - USERS_FILE=/data/users.json
+      - ADMIN_USER=${ADMIN_USER:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - DEBUG=0
+    volumes:
+      - ${MUSIC_VOLUME:-./music_storage}:/music
+      - ${DATA_VOLUME:-./data}:/data

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Загрузка треков</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+        .upload-form {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #2c2c2c;
+            border-radius: 10px;
+        }
+        .upload-form h2 {
+            color: #4CAF50;
+            text-align: center;
+        }
+        .upload-form label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .upload-form select, .upload-form input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            background: #333;
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+        .upload-form button {
+            width: 100%;
+            padding: 10px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+        .upload-form button:hover {
+            background: #45a049;
+        }
+        .message {
+            margin-top: 20px;
+            text-align: center;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="upload-form">
+        <h2>Загрузка треков</h2>
+        <form id="uploadForm">
+            <label for="categorySelect">Выберите категорию:</label>
+            <select id="categorySelect" name="category" required>
+                <option value="">-- Выберите категорию --</option>
+                <!-- Категории будут добавлены через JavaScript -->
+            </select>
+
+            <label for="fileInput">Выберите файл:</label>
+            <input type="file" id="fileInput" name="file" accept="audio/*" required>
+
+            <button type="submit">Загрузить</button>
+        </form>
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        // Загружаем список категорий при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/api/tracks')
+                .then(response => response.json())
+                .then(data => {
+                    const select = document.getElementById('categorySelect');
+                    Object.keys(data).forEach(category => {
+                        const option = document.createElement('option');
+                        option.value = category;
+                        option.textContent = category;
+                        select.appendChild(option);
+                    });
+                })
+                .catch(error => console.error('Ошибка загрузки категорий:', error));
+        });
+
+        // Обработка отправки формы
+        document.getElementById('uploadForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const category = document.getElementById('categorySelect').value;
+            const file = document.getElementById('fileInput').files[0];
+
+            if (!category || !file) {
+                alert('Пожалуйста, выберите категорию и файл.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('category', category);
+            formData.append('file', file);
+
+            console.log('Отправка данных:', { category, file: file.name });
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/api/upload', true);
+
+            xhr.onload = function () {
+                console.log('Ответ сервера:', xhr.status, xhr.responseText);
+                if (xhr.status === 200) {
+                    const response = JSON.parse(xhr.responseText);
+                    document.getElementById('message').textContent = 'Файл успешно загружен!';
+                } else {
+                    const response = JSON.parse(xhr.responseText);
+                    document.getElementById('message').textContent = `Ошибка: ${response.error}`;
+                }
+            };
+
+            xhr.onerror = function () {
+                console.error('Ошибка при отправке запроса');
+                document.getElementById('message').textContent = 'Ошибка загрузки файла.';
+            };
+
+            xhr.send(formData);
+        });
+    </script>
+</body>
+</html>
